@@ -147,3 +147,8 @@ request-property-type-changed RACI
 response-optional-property-removed RACI
 response-property-type-changed RACI
 response-required-property-removed RACI
+
+# #663 detects the deliberate #519 fix to digest validation. A short SHA-256
+# value could pass the old lexical check but was never a valid digest.
+# Remove this exception once the v1 baseline includes the tighter #Digest rule.
+request-property-referenced-constraint-tightened EvidenceMapping

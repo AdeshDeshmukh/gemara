@@ -15,7 +15,7 @@ import (
 	"github.com/oasdiff/oasdiff/load"
 )
 
-// Change is an ERR-level backward-incompatible change reported by oasdiff.
+// Change is an ERR-level backward-incompatible change reported by the compatibility gate.
 // Schema is the Gemara schema (component) the change was found on.
 type Change struct {
 	ID     string
@@ -152,6 +152,7 @@ func schemaStatus(ref *openapi3.SchemaRef) string {
 // breakingChanges returns the ERR-level backward-incompatible changes from base
 // to rev. Both documents must already be wrapped via loadWrapped.
 func breakingChanges(base, rev *openapi3.T) ([]Change, error) {
+	rev, referencedChanges := withUnwrappedRequestProperties(base, rev)
 	d, sources, err := diff.GetWithOperationsSourcesMap(diff.NewConfig(),
 		&load.SpecInfo{Url: "base", Spec: base},
 		&load.SpecInfo{Url: "rev", Spec: rev})
@@ -169,5 +170,5 @@ func breakingChanges(base, rev *openapi3.T) ([]Change, error) {
 			out = append(out, Change{ID: c.GetId(), Schema: schema, Text: c.GetUncolorizedText(loc)})
 		}
 	}
-	return out, nil
+	return append(out, referencedChanges...), nil
 }
